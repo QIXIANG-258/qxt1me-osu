@@ -1,0 +1,13 @@
+# wrangler 本地缓存（含账号信息），不进 git
+.wrangler/
+
+# 本地 AI 推理引擎、Python 虚拟环境与权重缓存（体积大，不进 git）
+_engine/
+
+# 本地测试歌曲与生成的临时谱面产物，不进 git
+_test_songs/
+_test_out/
+
+__pycache__/
+*.pyc
+.DS_Store

@@ -1,0 +1,19 @@
+// Cloudflare Worker 配置 —— 07-osu（osu.qxtime.dev）纯静态前端资源
+// AI 推理不在 Workers 上运行，而是由本地 RTX 4060 或访客自己的 Google Colab T4 执行。
+// ⚠️ 正式部署上线前，需在 Cloudflare 控制台创建名为 qxt1me-osu 的 Worker 并接入仓库。
+{
+  "name": "qxt1me-osu",
+  "compatibility_date": "2026-09-27",
+
+  "assets": {
+    "directory": "./src",
+    "not_found_handling": "404-page"
+  },
+
+  "workers_dev": true,
+  "preview_urls": true,
+
+  "routes": [
+    { "pattern": "osu.qxtime.dev", "custom_domain": true }
+  ]
+}
