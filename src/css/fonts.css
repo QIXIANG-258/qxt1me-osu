@@ -1,0 +1,22 @@
+/* =========================================================
+   osu.qxtime.dev · 自托管字体子集（由 _tools/build_fonts.py 自动生成）
+   QX Serif 覆盖本站全部 .serif 标题；MiSansNum 覆盖拉丁与等宽数字。
+   ========================================================= */
+@font-face{
+  font-family:"QX Serif";
+  font-style:normal;font-weight:400 700;font-display:swap;
+  src:url("../fonts/qx-serif-semibold-osu.woff2") format("woff2");
+  unicode-range:U+0020-007E,U+00B7,U+00D7,U+2013-2014,U+2026,U+2190-2193,U+2605,U+3001-3002,U+300A-3011,U+4E0A-4E0B,U+4E0E,U+4E25,U+4E2A,U+4EBA,U+4EC5,U+4EE3,U+4F20,U+5065,U+514D,U+5165,U+5185,U+5206,U+5236,U+524D,U+52A9,U+5316,U+534F,U+5373,U+53EF,U+540E,U+542C,U+548C,U+5728,U+5730,U+58F0,U+5916,U+5B66,U+5EA6,U+5F00,U+5F85,U+6216,U+62D6,U+660E,U+6709,U+672C,U+677E,U+6790,U+67D4,U+6BB5,U+6CA1,U+6D41,U+6E38,U+6F14,U+73A9,U+73B0,U+7528,U+7535,U+754C,U+770B,U+793A,U+7981,U+79C1,U+7A33,U+7ACB,U+7B49,U+7EBF,U+7F13,U+7F6E,U+843D,U+884C,U+89E3,U+8BAE,U+8BBE,U+8BD5,U+8C31,U+8D39,U+8F68,U+8F7D,U+8F85,U+8FB9,U+8FD9,U+9053,U+9650,U+96BE,U+9762,U+97F3,U+9875,U+9884,U+FF01,U+FF08-FF09,U+FF0C,U+FF1A-FF1B,U+FF1F;
+}
+@font-face{
+  font-family:"MiSansNum";
+  font-style:normal;font-weight:400;font-display:swap;
+  src:url("../fonts/misans-num-regular.woff2") format("woff2");
+  unicode-range:U+0020-007E,U+00B0,U+00B7,U+00D7,U+2013-2014,U+2026,U+2190,U+2192;
+}
+@font-face{
+  font-family:"MiSansNum";
+  font-style:normal;font-weight:500 700;font-display:swap;
+  src:url("../fonts/misans-num-medium.woff2") format("woff2");
+  unicode-range:U+0020-007E,U+00B0,U+00B7,U+00D7,U+2013-2014,U+2026,U+2190,U+2192;
+}

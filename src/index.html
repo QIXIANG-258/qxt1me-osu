@@ -1,314 +1,623 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="color-scheme" content="dark" />
-  <title>osu! AI 谱面工坊 · 仅限私下本地游玩 · osu.qxtime.dev</title>
-  <meta name="description" content="纯前端离线 .osz/.osu 谱面实时预览播放器与 Google Colab Mapperatorinator 制谱指南。严禁任何上传行为，仅限个人私下本地游玩。" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark light" />
+  <meta name="theme-color" content="#0f0f0f" />
+  <title>osu! Lab · 离线谱面预览与 AI 制谱台 · osu.qxtime.dev</title>
+  <meta name="description" content="纯前端离线 .osz/.osu 声学预览控制台、难度分化诊断与 Google Colab Mapperatorinator 制谱工作流。严禁任何上传行为，仅限个人私下本地游玩。" />
   <link rel="canonical" href="https://osu.qxtime.dev/" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="icon" href="/favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="/icon-180.png" />
   <link rel="manifest" href="/manifest.webmanifest" />
-  <link rel="stylesheet" href="css/style.css?v=a8fe6c82bd" />
+  <script src="js/init.js?v=e4bdfb9b92"></script>
+  <link rel="stylesheet" href="css/fonts.css?v=76ddeb6ed4" />
+  <link rel="stylesheet" href="css/style.css?v=8bb4a6d4e6" />
 </head>
 <body>
-  <div class="cosmos-bg" aria-hidden="true"></div>
-  <canvas id="bgStars" aria-hidden="true"></canvas>
+  <div class="acoustic-grid" aria-hidden="true"></div>
+  <div class="ambient-wash" id="ambientWash" aria-hidden="true"></div>
 
-  <!-- 常驻顶部 AI 严禁上传警示条 -->
-  <div class="ai-bar" role="alert">
-    <span class="dot" aria-hidden="true"></span>
-    <span data-zh="AI 辅助谱面纯工具站 · 严禁用于任何上传行为（严禁提交至 osu! 官方 / 排行榜 / 公开平台）· 仅限个人私下本地游玩"
-          data-en="AI Beatmap Tool Studio · STRICTLY NO UPLOADS to osu! or any public platform · PRIVATE PERSONAL OFFLINE PLAY ONLY">
-      <strong>AI 辅助谱面纯工具站</strong> · <strong>严禁用于任何上传行为</strong>（严禁提交至 osu! 官方 / 排行榜 / 公开平台）· <strong>仅限个人私下本地游玩</strong>
-    </span>
-  </div>
+  <a class="skip-link" href="#console" data-zh="跳到控制台" data-en="Skip to console">跳到控制台</a>
 
-  <div class="page">
-    <header class="topbar">
-      <div class="brand-row">
-        <img class="brand-mark" src="/favicon.svg" width="40" height="40" alt="osu! Lab" />
-        <div class="brand-text">
-          <h1 data-zh="osu! AI 谱面工坊" data-en="osu! AI Beatmap Lab">osu! AI 谱面工坊</h1>
-          <p data-zh="纯前端 .osz 离线预览 · 难度分化诊断 · Colab 免费 T4 制谱"
-             data-en="100% Offline .osz Visualizer · Strain Diagnostics · Free Colab T4 Mapper">
-            纯前端 .osz 离线预览 · 难度分化诊断 · Colab 免费 T4 制谱
-          </p>
+  <header class="topbar">
+    <div class="wrap topbar-in">
+      <a class="brand" href="./" aria-label="osu! Lab">
+        <img class="brand-mark" src="/favicon.svg" width="28" height="28" alt="" />
+        <span class="brand-title serif">osu! Lab</span>
+        <span class="brand-sub" data-zh="离线谱面预览与 AI 制谱台" data-en="Offline Beatmap Console &amp; AI Lab">离线谱面预览与 AI 制谱台</span>
+      </a>
+
+      <nav class="top-nav" aria-label="Primary">
+        <button type="button" class="status-pill" id="policyTrigger"
+                data-title-zh="查看完整 AI 免责与严禁上传协议" data-title-en="Read AI Disclaimer &amp; No-Upload Policy">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span data-zh="AI · 仅限私用" data-en="AI · Private Only">AI · 仅限私用</span>
+        </button>
+
+        <a class="nav-link" href="#colab" data-zh="云端制谱" data-en="Colab">云端制谱</a>
+        <a class="nav-link" href="https://universe.qxtime.dev/" data-zh="← universe" data-en="← universe">← universe</a>
+
+        <div class="nav-utils">
+          <button type="button" class="icon-btn" id="themeBtn" aria-label="Toggle theme"
+                  data-title-zh="切换深浅主题" data-title-en="Toggle dark / light theme">
+            <svg class="ico ico-moon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.7 6.7 0 0 0 9.8 9.8Z"/>
+            </svg>
+            <svg class="ico ico-sun" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/>
+            </svg>
+          </button>
+          <button type="button" class="icon-btn lang-btn" id="langBtn" aria-label="切换至英文 / Switch to English"
+                  data-title-zh="切换至英文" data-title-en="Switch to Chinese">
+            <span class="lang-drum" aria-hidden="true"></span><span class="lang-sr">EN</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap main-shell" id="console">
+    <!-- ── 主控制台：左舞台 + 右声学体检仪 ── -->
+    <section class="console-grid" id="consoleGrid" aria-label="Beatmap Console">
+
+      <!-- 左侧一体化舞台模块 -->
+      <div class="surface stage-panel" id="stagePanel">
+        <div class="stage-bar">
+          <div class="stage-bar-left">
+            <span class="kicker stage-idle-kicker" data-zh="预览舞台" data-en="STAGE">预览舞台</span>
+            <span class="mode-tag" id="modeChip" hidden>osu!mania 4K</span>
+            <div class="diff-tabs" id="diffPills" role="tablist" aria-label="Beatmap difficulties"></div>
+          </div>
+
+          <div class="stage-bar-right">
+            <div class="skin-menu-wrap">
+              <button type="button" class="btn btn-sm skin-btn" id="skinBtn" aria-haspopup="listbox" aria-expanded="false"
+                      data-title-zh="切换谱面渲染皮肤（支持 Yugen / 暗室 / 极简）" data-title-en="Switch beatmap skin (Yugen / Studio / Minimal)">
+                <span class="skin-dot" id="skinDot" aria-hidden="true"></span>
+                <span id="skinLabel">Yugen</span>
+                <svg class="ico skin-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div class="skin-popover" id="skinPopover" role="listbox" aria-label="Beatmap skin" hidden>
+                <button type="button" class="skin-opt is-active" role="option" aria-selected="true" data-skin="yugen">
+                  <span class="skin-swatches" aria-hidden="true">
+                    <i style="background:#f4f7fb"></i><i style="background:#56d4ff"></i><i style="background:#ff7498"></i>
+                  </span>
+                  <span class="skin-opt-text">
+                    <strong>Yugen</strong>
+                    <small data-zh="经典细白圈 · 冰青光标拖尾 · 白青轨道" data-en="Crisp thin rings · Cyan cursor trail · Clean bars">经典细白圈 · 冰青光标拖尾 · 白青轨道</small>
+                  </span>
+                </button>
+                <button type="button" class="skin-opt" role="option" aria-selected="false" data-skin="studio">
+                  <span class="skin-swatches" aria-hidden="true">
+                    <i style="background:#e6e4de"></i><i style="background:#e8729e"></i><i style="background:#70b8e8"></i>
+                  </span>
+                  <span class="skin-opt-text">
+                    <strong data-zh="Studio 暗室" data-en="Studio Darkroom">Studio 暗室</strong>
+                    <small data-zh="随封面动态取色 · 暖黑控制台原版" data-en="Cover-synced accent · Acoustic darkroom">随封面动态取色 · 暖黑控制台原版</small>
+                  </span>
+                </button>
+                <button type="button" class="skin-opt" role="option" aria-selected="false" data-skin="minimal">
+                  <span class="skin-swatches" aria-hidden="true">
+                    <i style="background:#ffffff"></i><i style="background:#9ca3af"></i><i style="background:#ffd166"></i>
+                  </span>
+                  <span class="skin-opt-text">
+                    <strong data-zh="Minimal 极简" data-en="Minimal Hi-Contrast">Minimal 极简</strong>
+                    <small data-zh="黑白高对比 · 琥珀金光标 · 适合高速读谱" data-en="Monochrome high-contrast · Gold cursor">黑白高对比 · 琥珀金光标 · 适合高速读谱</small>
+                  </span>
+                </button>
+              </div>
+            </div>
+            <button type="button" class="btn btn-sm" id="demoSwitchBtn"
+                    data-title-zh="试看或切换内置原创电子节拍演示谱" data-title-en="Play or toggle built-in original synth demo">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 18V6l11-2v12"/>
+                <circle cx="6" cy="18" r="3"/>
+                <circle cx="17" cy="16" r="3"/>
+              </svg>
+              <span data-zh="Demo" data-en="Demo">Demo</span>
+            </button>
+            <button type="button" class="btn btn-sm" id="openFileBtn">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 15V4m0 0-4 4m4-4 4 4"/>
+                <path d="M4 16v2.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V16"/>
+              </svg>
+              <span data-zh="打开 .osz" data-en="Open .osz">打开 .osz</span>
+            </button>
+            <button type="button" class="icon-btn" id="theaterBtn" aria-label="Toggle theater mode" aria-pressed="false"
+                    data-title-zh="剧场宽屏模式（快捷键 T）" data-title-en="Theater wide mode (Key T)">
+              <svg class="ico ico-expand" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>
+              </svg>
+              <svg class="ico ico-compress" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>
+              </svg>
+            </button>
+            <input type="file" id="fileInput" accept=".osz,.osu,.zip,.mp3,.ogg,.wav" hidden />
+          </div>
+        </div>
+
+        <!-- 多难度专属横向滚动轨道 + 全部难度速选面板（3+ 难度或长难度名时自动展开） -->
+        <div class="diff-dock" id="diffDock" hidden>
+          <button type="button" class="dock-arrow" id="diffPrevBtn" aria-label="Scroll difficulties left"
+                  data-title-zh="向左滚动难度列表" data-title-en="Scroll difficulties left">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <div class="dock-viewport" id="diffViewport">
+            <div class="dock-track" id="diffDockPills" role="tablist" aria-label="All beatmap difficulties"></div>
+          </div>
+          <button type="button" class="dock-arrow" id="diffNextBtn" aria-label="Scroll difficulties right"
+                  data-title-zh="向右滚动难度列表" data-title-en="Scroll difficulties right">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+          </button>
+          <div class="diff-menu-wrap">
+            <button type="button" class="dock-all-btn" id="diffAllBtn" aria-haspopup="listbox" aria-expanded="false">
+              <span id="diffCountLabel">全部 (0)</span>
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="diff-popover" id="diffPopover" role="listbox" aria-label="Select difficulty" hidden></div>
+          </div>
+        </div>
+
+        <!-- 16:9 暗室舞台画布 -->
+        <div class="stage-wrap" id="stageWrap">
+          <canvas id="stageCanvas"></canvas>
+
+          <!-- 克制的空状态覆层 -->
+          <div class="drop-overlay" id="dropOverlay">
+            <div class="drop-card">
+              <div class="drop-emblem" aria-hidden="true">
+                <svg viewBox="0 0 48 48">
+                  <circle cx="24" cy="24" r="20" stroke-dasharray="3.5 3.5" stroke-opacity=".35"/>
+                  <circle cx="24" cy="24" r="12.5"/>
+                  <path d="M24 18.5v11M18.5 24h11" stroke-width="1.6"/>
+                </svg>
+              </div>
+              <h1 class="serif drop-title" data-zh="拖入本地 .osz 或 .osu 立即试看试听" data-en="Drop a local .osz or .osu to preview live">
+                拖入本地 .osz 或 .osu 立即试看试听
+              </h1>
+              <p class="drop-desc" data-zh="100% 浏览器内存离线解析 · 支持 Mania / Standard / Taiko / Catch · 绝不上传任何音频或谱面"
+                 data-en="100% local in-browser decoding · Supports Mania, Standard, Taiko &amp; Catch · Zero files uploaded">
+                100% 浏览器内存离线解析 · 支持 Mania / Standard / Taiko / Catch · 绝不上传任何音频或谱面
+              </p>
+              <div class="drop-actions">
+                <button type="button" class="btn btn-primary" id="heroDemoMania">
+                  <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6,4 20,12 6,20" fill="currentColor" stroke="none"/></svg>
+                  <span data-zh="试听内置 Demo（4K Mania）" data-en="Play Built-in Demo (4K Mania)">试听内置 Demo（4K Mania）</span>
+                </button>
+                <button type="button" class="btn" id="heroDemoStd">
+                  <span data-zh="Standard 演示" data-en="Standard Demo">Standard 演示</span>
+                </button>
+                <button type="button" class="btn btn-ghost" id="heroPickBtn">
+                  <span data-zh="选择本地文件" data-en="Browse Local File">选择本地文件</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 拖拽高亮提示 -->
+          <div class="drag-veil" aria-hidden="true">
+            <span class="serif" data-zh="松开即可本地解析" data-en="Release to decode locally">松开即可本地解析</span>
+          </div>
+
+          <!-- 前奏 / 中场休息段 / 尾声 跳过浮标（快捷键 S） -->
+          <button type="button" class="skip-pill" id="skipPill" hidden aria-label="Skip empty section">
+            <span id="skipPillText">跳过前奏</span>
+            <span class="skip-kbd" aria-hidden="true">S</span>
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 6 6 6-6 6M13 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+
+        <!-- 融合式密度热力波形条 -->
+        <div class="timeline-box" id="timelineBox" role="slider" tabindex="0"
+             aria-label="Beatmap progress and density waveform" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <canvas id="densityCanvas"></canvas>
+          <span class="timeline-hint" data-zh="密度与高潮波形 · 点击或拖拽跳转" data-en="Note density &amp; spike curve · Click or drag to scrub">
+            密度与高潮波形 · 点击或拖拽跳转
+          </span>
+          <div class="timeline-tip" id="timelineTip" hidden>0:00 · 0.0 NPS</div>
+        </div>
+
+        <!-- 精修声学传输控制条 -->
+        <div class="transport">
+          <div class="transport-left">
+            <button type="button" class="btn btn-primary play-btn" id="playBtn" disabled aria-label="Play or pause">
+              <svg class="ico ico-play" viewBox="0 0 24 24" aria-hidden="true"><polygon points="7,4.5 19.5,12 7,19.5" fill="currentColor" stroke="none"/></svg>
+              <svg class="ico ico-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4.5" width="4" height="15" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="4.5" width="4" height="15" rx="1" fill="currentColor" stroke="none"/></svg>
+              <span class="play-lbl" id="playLbl" data-zh="播放预览" data-en="Play">播放预览</span>
+            </button>
+            <div class="time-block">
+              <span class="time-readout" id="timeReadout">0:00 / 0:00</span>
+              <span class="kbd-hint" aria-hidden="true">Space</span>
+            </div>
+          </div>
+
+          <div class="transport-right">
+            <label class="ctl-item" id="scrollCtl" hidden>
+              <span class="ctl-k" data-zh="流速" data-en="Scroll">流速</span>
+              <input type="range" class="hair-range" id="scrollRange" min="12" max="34" step="1" value="22" />
+              <span class="ctl-v" id="scrollVal">22</span>
+            </label>
+
+            <div class="ctl-item rate-group" role="group" aria-label="Playback rate">
+              <span class="ctl-k" data-zh="倍速" data-en="Rate">倍速</span>
+              <div class="seg-group" id="rateGroup">
+                <button type="button" class="seg-btn" data-rate="0.5">0.5×</button>
+                <button type="button" class="seg-btn" data-rate="0.75">0.75×</button>
+                <button type="button" class="seg-btn is-active" data-rate="1">1.0×</button>
+                <button type="button" class="seg-btn" data-rate="1.25">1.25×</button>
+                <button type="button" class="seg-btn" data-rate="1.5">1.5×</button>
+              </div>
+            </div>
+
+            <button type="button" class="sfx-btn is-on" id="sfxBtn" aria-pressed="true"
+                    data-title-zh="皮肤打击音效开关（快捷键 H）" data-title-en="Skin hitsounds toggle (Key H)">
+              <span class="sfx-dot" aria-hidden="true"></span>
+              <span>SFX</span>
+            </button>
+
+            <div class="ctl-item vol-group">
+              <button type="button" class="icon-btn icon-btn-bare" id="muteBtn" aria-label="Mute or unmute"
+                      data-title-zh="静音切换（快捷键 M）" data-title-en="Mute / Unmute (Key M)">
+                <svg class="ico ico-vol-on" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M11 5 6 9H3v6h3l5 4V5Z"/>
+                  <path d="M15.5 8.5a5 5 0 0 1 0 7M18.3 5.8a8.8 8.8 0 0 1 0 12.4"/>
+                </svg>
+                <svg class="ico ico-vol-off" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M11 5 6 9H3v6h3l5 4V5Z"/>
+                  <path d="m22 9-6 6M16 9l6 6"/>
+                </svg>
+              </button>
+              <input type="range" class="hair-range" id="volRange" min="0" max="1" step="0.02" value="0.72" aria-label="Volume" />
+            </div>
+          </div>
         </div>
       </div>
 
-      <nav class="nav-actions" aria-label="Primary">
-        <span class="pill-tag" data-zh="🛡️ AI 声明 · 严禁上传" data-en="🛡️ AI Only · No Uploads">🛡️ AI 声明 · 严禁上传</span>
-        <a class="btn btn-sm" href="https://universe.qxtime.dev/" data-zh="← 返回 universe" data-en="← universe">← 返回 universe</a>
-        <button type="button" class="btn btn-sm" id="langBtn" aria-label="Switch language">EN</button>
-      </nav>
-    </header>
-
-    <main>
-      <!-- ── 主舞台：左侧 16:9 实时预览 + 右侧谱面诊断与 AI 标识工具 ── -->
-      <div class="studio-grid">
-        <section class="glass stage-card" aria-label="Beatmap Stage">
-          <div class="stage-head">
-            <div class="stage-title">
-              <span data-zh="实时谱面预览台" data-en="Live Beatmap Stage">实时谱面预览台</span>
-              <span class="mode-chip" id="modeChip" hidden>osu!mania 4K</span>
-            </div>
-            <div class="diff-pills" id="diffPills"></div>
-            <button type="button" class="btn btn-sm" id="openFileBtn" data-zh="选择本地 .osz / .osu" data-en="Open .osz / .osu">选择本地 .osz / .osu</button>
-            <input type="file" id="fileInput" accept=".osz,.osu,.zip,.mp3,.ogg,.wav" hidden />
+      <!-- 右侧声学体检仪表盘 -->
+      <aside class="surface inspector" aria-label="Beatmap Diagnostics">
+        <div class="insp-head">
+          <div class="cover-slot" id="coverSlot">
+            <img id="coverImg" alt="" hidden />
+            <svg class="cover-fallback" id="coverFallback" viewBox="0 0 48 48" aria-hidden="true">
+              <circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" stroke-opacity=".24" stroke-width="1.2"/>
+              <circle cx="24" cy="24" r="12" fill="none" stroke="currentColor" stroke-opacity=".42" stroke-width="1.2"/>
+              <circle cx="24" cy="24" r="3" fill="currentColor" fill-opacity=".6"/>
+            </svg>
           </div>
-
-          <div class="stage-wrap" id="stageWrap">
-            <canvas id="stageCanvas"></canvas>
-            <div class="drop-overlay" id="dropOverlay" role="button" tabindex="0">
-              <div class="drop-ring" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
-              </div>
-              <h3 data-zh="拖入本地 .osz 或 .osu 立即试看试听" data-en="Drop a local .osz or .osu to preview live">拖入本地 .osz 或 .osu 立即试看试听</h3>
-              <p data-zh="支持 osu!mania（4K–10K 下落式）与 osu!standard（圆圈/滑条/转盘），自动解包音频同步播放"
-                 data-en="Supports osu!mania (4K–10K) &amp; osu!standard (circles, sliders, spinners) with synced local audio playback">
-                支持 osu!mania（4K–10K 下落式）与 osu!standard（圆圈/滑条/转盘），自动解包音频同步播放
-              </p>
-              <span class="drop-sub" data-zh="100% 浏览器本地内存解析 · 绝不上传任何音频或谱面" data-en="100% local in-browser · zero files uploaded">
-                100% 浏览器本地内存解析 · 绝不上传任何音频或谱面
-              </span>
-            </div>
-          </div>
-
-          <!-- 可拖拽密度/难度分化热力波形条 -->
-          <div class="timeline-box" id="timelineBox" title="点击或拖动跳转进度 / Click or drag to scrub">
-            <canvas id="densityCanvas"></canvas>
-            <span class="timeline-hint" data-zh="难度密度波形（点击拖拽跳转，高亮处为高密高潮段）" data-en="Note density &amp; spike heatmap (click or drag to scrub)">
-              难度密度波形（点击拖拽跳转，高亮处为高密高潮段）
-            </span>
-          </div>
-
-          <!-- 播放控制条 -->
-          <div class="controls">
-            <div class="ctrl-group">
-              <button type="button" class="btn btn-glow btn-sm" id="playBtn" disabled>▶ 播放预览</button>
-              <span class="time-readout" id="timeReadout">0:00 / 0:00</span>
-            </div>
-            <div class="ctrl-group">
-              <label class="slider-ctl" id="scrollCtl" hidden>
-                <span data-zh="流速" data-en="Scroll">流速</span>
-                <input type="range" id="scrollRange" min="12" max="34" step="1" value="22" />
-                <span id="scrollVal">22</span>
-              </label>
-              <label class="slider-ctl">
-                <span data-zh="倍速" data-en="Rate">倍速</span>
-                <select id="rateSelect" aria-label="Playback rate">
-                  <option value="0.5">0.5×</option>
-                  <option value="0.75">0.75×</option>
-                  <option value="1" selected>1.0×</option>
-                  <option value="1.25">1.25×</option>
-                  <option value="1.5">1.5×</option>
-                </select>
-              </label>
-              <label class="slider-ctl">
-                <span data-zh="音量" data-en="Vol">音量</span>
-                <input type="range" id="volRange" min="0" max="1" step="0.02" value="0.72" />
-              </label>
-            </div>
-          </div>
-        </section>
-
-        <!-- ── 右侧：谱面体检仪表盘 + AI 防上传标识校验/导出 ── -->
-        <aside class="glass side-card" aria-label="Beatmap Diagnostics">
           <div class="song-meta">
-            <h2 id="metaTitle" data-zh="等待拖入谱面…" data-en="Waiting for a beatmap…">等待拖入谱面…</h2>
-            <p class="artist" id="metaArtist" data-zh="把 Colab 或本机生成的 .osz 拖进左侧舞台即可体检" data-en="Drop a .osz from Colab or your PC onto the stage">
-              把 Colab 或本机生成的 .osz 拖进左侧舞台即可体检
+            <div class="meta-kicker-row">
+              <p class="kicker" id="metaSubKicker" data-zh="声学体检" data-en="TELEMETRY">声学体检</p>
+              <button type="button" class="autoskip-btn" id="autoSkipBtn" aria-pressed="false"
+                      data-title-zh="播放时自动跳过前奏与中场休息段" data-title-en="Automatically skip intros &amp; mid-song breaks">
+                <span class="autoskip-dot" aria-hidden="true"></span>
+                <span data-zh="自动跳过空段" data-en="Auto-Skip">自动跳过空段</span>
+              </button>
+            </div>
+            <h2 class="serif" id="metaTitle" data-zh="等待载入谱面" data-en="Awaiting Beatmap">等待载入谱面</h2>
+            <p class="artist" id="metaArtist" data-zh="拖入本地 .osz 或点击左侧试听 Demo" data-en="Drop a local .osz or launch the built-in demo">
+              拖入本地 .osz 或点击左侧试听 Demo
             </p>
             <p class="creator" id="metaCreator"></p>
           </div>
+        </div>
 
-          <div class="metric-grid">
-            <div class="metric">
-              <div class="k" data-zh="BPM / 节奏点" data-en="BPM / Timing">BPM / 节奏点</div>
-              <div class="v" id="mBpm">—</div>
+        <!-- 2x2 发丝线精密指标格栅 -->
+        <div class="metric-matrix">
+          <div class="metric-cell">
+            <span class="k" data-zh="BPM / 节奏点" data-en="BPM / TIMING">BPM / 节奏点</span>
+            <span class="v" id="mBpm">—</span>
+          </div>
+          <div class="metric-cell">
+            <span class="k" data-zh="总物件" data-en="OBJECTS">总物件</span>
+            <span class="v" id="mObjects">—</span>
+          </div>
+          <div class="metric-cell">
+            <span class="k" data-zh="均值 / 峰值 NPS" data-en="AVG / PEAK NPS">均值 / 峰值 NPS</span>
+            <span class="v" id="mNps">—</span>
+          </div>
+          <div class="metric-cell">
+            <span class="k" data-zh="谱面四维" data-en="DIFFICULTY">谱面四维</span>
+            <span class="v" id="mStats">—</span>
+          </div>
+        </div>
+
+        <!-- 难度分化评估 + 可视化标尺 -->
+        <div class="insp-section">
+          <div class="insp-label-row">
+            <span class="kicker" data-zh="难度分化标尺" data-en="PACING &amp; SPIKE RATIO">难度分化标尺</span>
+            <span class="spike-val" id="spikeVal">—</span>
+          </div>
+          <div class="spike-meter" aria-hidden="true">
+            <div class="spike-track">
+              <div class="spike-zone z-even"></div>
+              <div class="spike-zone z-dyn"></div>
+              <div class="spike-zone z-hot"></div>
+              <div class="spike-needle" id="spikeNeedle"></div>
             </div>
-            <div class="metric">
-              <div class="k" data-zh="总物件" data-en="Objects">总物件</div>
-              <div class="v" id="mObjects">—</div>
-            </div>
-            <div class="metric">
-              <div class="k" data-zh="均值 / 峰值密度" data-en="Avg / Peak NPS">均值 / 峰值密度</div>
-              <div class="v" id="mNps">—</div>
-            </div>
-            <div class="metric">
-              <div class="k" data-zh="谱面四维" data-en="Stats">谱面四维</div>
-              <div class="v" id="mStats">—</div>
+            <div class="spike-ticks">
+              <span>1.0×</span>
+              <span>1.65×</span>
+              <span>2.2×</span>
+              <span>3.0×+</span>
             </div>
           </div>
-
-          <div class="diag-box" id="diagBox"
-               data-zh="拖入 .osz 后，这里会自动评估全曲前后难度分化程度与高密突刺，方便判断是否需要调低 temperature 重出。"
-               data-en="Drop a .osz to inspect pacing consistency and detect mid/late-song difficulty spikes.">
-            拖入 <code>.osz</code> 后，这里会自动评估全曲前后难度分化程度与高密突刺，方便判断是否需要调低 <code>temperature</code> 重出。
-          </div>
-
-          <div class="lane-box" id="laneBox" hidden>
-            <div class="lane-title" data-zh="Mania 各轨道键数分布（检验左右手是否对称）" data-en="Mania Lane Balance">
-              Mania 各轨道键数分布（检验左右手是否对称）
-            </div>
-            <div class="lane-bars" id="laneBars"></div>
-          </div>
-
-          <div class="stamp-row">
-            <span class="badge muted" id="stampBadge" data-zh="尚未检测" data-en="Not checked">尚未检测</span>
-            <button type="button" class="btn btn-sm" id="stampExportBtn" disabled
-                    data-zh="补打 AI 防上传标识并导出" data-en="Stamp AI-Only &amp; Export">
-              补打 AI 防上传标识并导出
-            </button>
-          </div>
-        </aside>
-      </div>
-
-      <!-- ── 云端免费制谱：Google Colab T4 工坊与实测调优预设 ── -->
-      <div class="section-head">
-        <div>
-          <h2 data-zh="☁️ Google Colab 免费 T4 在线制谱" data-en="☁️ Free Google Colab T4 Beatmap Generator">☁️ Google Colab 免费 T4 在线制谱</h2>
-          <p data-zh="使用你自己的 Google Colab 免费 GPU 跑开源 Mapperatorinator-v32，本站不托管算力也不留存任何音频"
-             data-en="Runs open-source Mapperatorinator-v32 on your own free Google Colab T4 GPU — zero server cost, zero uploaded audio">
-            使用你自己的 Google Colab 免费 GPU 跑开源 Mapperatorinator-v32，本站不托管算力也不留存任何音频
+          <p class="diag-text" id="diagBox"
+             data-zh="载入谱面后自动分析全曲密度波动与高密突刺，判断是否需要调低 temperature 重出。"
+             data-en="Automatically evaluates pacing consistency and late-song spikes to guide temperature tuning.">
+            载入谱面后自动分析全曲密度波动与高密突刺，判断是否需要调低 <code>temperature</code> 重出。
           </p>
         </div>
-      </div>
 
-      <section class="glass colab-hero">
+        <!-- 轨道分布（Mania）或物件比例（Standard/Taiko/Catch） -->
+        <div class="insp-section" id="distSection">
+          <div class="insp-label-row">
+            <span class="kicker" id="distTitle" data-zh="轨道 / 物件构成" data-en="DISTRIBUTION">轨道 / 物件构成</span>
+            <span class="dist-note" id="distNote">—</span>
+          </div>
+          <div class="lane-bars" id="laneBars" hidden></div>
+          <div class="comp-bars" id="compBars">
+            <p class="comp-empty" data-zh="载入后显示 Mania 各轨键数对称度，或 Standard 圆圈 / 滑条占比。"
+               data-en="Shows Mania lane symmetry or Standard circle / slider breakdown once loaded.">
+              载入后显示 Mania 各轨键数对称度，或 Standard 圆圈 / 滑条占比。
+            </p>
+          </div>
+        </div>
+
+        <!-- 底部 AI 合规标识校验与导出 -->
+        <div class="insp-foot">
+          <div class="stamp-status">
+            <span class="stamp-dot" id="stampDot" aria-hidden="true"></span>
+            <span class="stamp-text" id="stampBadge" data-zh="尚未检测标识" data-en="Stamp not checked">尚未检测标识</span>
+          </div>
+          <button type="button" class="btn btn-sm" id="stampExportBtn" disabled>
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 4v11m0 0-4-4m4 4 4-4"/>
+              <path d="M4 17v2a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-2"/>
+            </svg>
+            <span data-zh="补打 AI 标识并导出" data-en="Stamp &amp; Export">补打 AI 标识并导出</span>
+          </button>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ── 云端免费制谱工作流 ── -->
+    <section class="band" id="colab" aria-labelledby="colabHeading">
+      <div class="band-head">
         <div>
-          <h3 data-zh="一键打开双语防上传版 Mapperatorinator-v32 笔记本" data-en="Launch Bilingual Private-Only Mapperatorinator-v32 Notebook">
-            一键打开双语防上传版 Mapperatorinator-v32 笔记本
-          </h3>
-          <p data-zh="内置中文表单参数、Super Timing 电子曲锁轴与自动注入 [AI - Private Only] / DO-NOT-UPLOAD 标识；生成 .osz 下载后，直接拖回上方舞台就能先听先看！"
-             data-en="Pre-configured with form sliders, Super Timing BPM lock, and automatic [AI - Private Only] / DO-NOT-UPLOAD metadata stamping. Drop the resulting .osz right back onto the stage above to preview!">
-            内置中文表单参数、Super Timing 电子曲锁轴与自动注入 <code>[AI - Private Only]</code> / <code>DO-NOT-UPLOAD</code> 标识；生成 <code>.osz</code> 下载后，直接拖回上方舞台就能先听先看！
+          <p class="kicker" data-zh="01 / 云端制谱工作流" data-en="01 / CLOUD MAPPING WORKFLOW">01 / 云端制谱工作流</p>
+          <h2 class="serif" id="colabHeading" data-zh="Google Colab 免费 T4 在线制谱" data-en="Free Google Colab T4 Beatmap Generator">
+            Google Colab 免费 T4 在线制谱
+          </h2>
+          <p class="band-lede" data-zh="在你自己的 Google Colab 免费 GPU 上运行开源 Mapperatorinator-v32，本站零服务器算力、不接收也不留存任何音频。"
+             data-en="Run open-source Mapperatorinator-v32 on your own free Google Colab T4 GPU — zero hosted audio, zero server retention.">
+            在你自己的 Google Colab 免费 GPU 上运行开源 Mapperatorinator-v32，本站零服务器算力、不接收也不留存任何音频。
           </p>
         </div>
-        <div class="colab-btns">
-          <a class="btn btn-glow" href="https://colab.research.google.com/github/QIXIANG-258/qxt1me-osu/blob/main/colab/mapperatorinator_qxtime.ipynb" target="_blank" rel="noopener"
-             data-zh="🚀 在 Google Colab 中打开" data-en="🚀 Open in Google Colab">🚀 在 Google Colab 中打开</a>
-          <a class="btn" href="https://github.com/OliBomby/Mapperatorinator" target="_blank" rel="noopener"
-             data-zh="上游开源项目" data-en="Upstream GitHub">上游开源项目</a>
+        <div class="band-actions">
+          <a class="btn btn-primary" href="https://colab.research.google.com/github/QIXIANG-258/qxt1me-osu/blob/main/colab/mapperatorinator_qxtime.ipynb" target="_blank" rel="noopener">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+            <span data-zh="在 Google Colab 中打开" data-en="Open in Google Colab">在 Google Colab 中打开</span>
+          </a>
+          <a class="btn" href="https://github.com/OliBomby/Mapperatorinator" target="_blank" rel="noopener">
+            <span data-zh="上游开源仓库" data-en="Mapperatorinator GitHub">上游开源仓库</span>
+          </a>
         </div>
-      </section>
+      </div>
 
       <div class="preset-grid">
-        <article class="glass preset-card">
-          <span class="preset-tag" data-zh="推荐 · 新手/休闲 Mania" data-en="Recommended · Smooth 4K">推荐 · 新手/休闲 Mania</span>
-          <h4 data-zh="osu!mania 4K · 柔和 3★ 稳健预设" data-en="osu!mania 4K · Smooth 3★ Preset">osu!mania 4K · 柔和 3★ 稳健预设</h4>
+        <article class="surface preset-card">
+          <div class="preset-top">
+            <span class="preset-idx">01 · MANIA 4K</span>
+            <button type="button" class="copy-btn" data-copy="gamemode=mania&#10;keycount=4&#10;difficulty=2.8&#10;hold_note_ratio=0.15&#10;scroll_speed_ratio=0.0&#10;super_timing=True&#10;temperature=0.80&#10;descriptor=expression/simple">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>
+              <span data-zh="复制参数" data-en="Copy">复制参数</span>
+            </button>
+          </div>
+          <h3 class="serif" data-zh="柔和 3★ 稳健下落预设" data-en="Smooth 3★ 4K Mania Preset">柔和 3★ 稳健下落预设</h3>
           <p data-zh="关闭花哨变速（SV=0）、控制 15% 适度长条、开启精细锁轴，左右手均衡不易糊键。"
-             data-en="No distracting SV changes, gentle 15% long-note ratio, tight single-BPM lock and balanced lanes.">
+             data-en="No distracting SV shifts, gentle 15% long-note ratio, tight single-BPM lock and balanced lanes.">
             关闭花哨变速（SV=0）、控制 15% 适度长条、开启精细锁轴，左右手均衡不易糊键。
           </p>
-          <div class="preset-params">
-            gamemode=mania · keycount=4<br/>
-            difficulty=2.8 · hold_note_ratio=0.15<br/>
-            scroll_speed_ratio=0.0 · super_timing=True<br/>
-            temperature=0.80 · descriptor=expression/simple
-          </div>
+          <pre class="preset-code">gamemode=mania · keycount=4
+difficulty=2.8 · hold_note_ratio=0.15
+scroll_speed_ratio=0.0 · super_timing=True
+temperature=0.80 · descriptor=expression/simple</pre>
         </article>
 
-        <article class="glass preset-card">
-          <span class="preset-tag cyan" data-zh="经典 · Standard" data-en="Classic · Standard">经典 · Standard</span>
-          <h4 data-zh="osu!standard · 5★ 现代电音/流行预设" data-en="osu!standard · 5★ Modern EDM/Pop">osu!standard · 5★ 现代电音/流行预设</h4>
-          <p data-zh="模拟 2023 现代排布风格，适合 J-Core / Anime / 流行曲，搭配 Super Timing 减少飘轴。"
-             data-en="Simulates 2023 modern mapping aesthetics for J-Core, anime, and pop tracks with Super Timing.">
-            模拟 2023 现代排布风格，适合 J-Core / Anime / 流行曲，搭配 Super Timing 减少飘轴。
-          </p>
-          <div class="preset-params">
-            gamemode=standard · difficulty=5.0<br/>
-            year=2023 · CS=4 · AR=9 · OD=8<br/>
-            super_timing=True · timer_bpm_threshold=0.85<br/>
-            temperature=0.85 · export_osz=True
+        <article class="surface preset-card">
+          <div class="preset-top">
+            <span class="preset-idx">02 · STANDARD</span>
+            <button type="button" class="copy-btn" data-copy="gamemode=standard&#10;difficulty=5.0&#10;year=2023&#10;cs=4&#10;ar=9&#10;od=8&#10;super_timing=True&#10;timer_bpm_threshold=0.85&#10;temperature=0.85&#10;export_osz=True">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>
+              <span data-zh="复制参数" data-en="Copy">复制参数</span>
+            </button>
           </div>
+          <h3 class="serif" data-zh="5★ 现代电音 / 流行预设" data-en="5★ Modern EDM &amp; Pop Preset">5★ 现代电音 / 流行预设</h3>
+          <p data-zh="模拟 2023 现代排布流派，适合 J-Core、Anime 与流行电子曲，配合 Super Timing 减少飘轴。"
+             data-en="2023 modern mapping style for J-Core, anime, and electronic pop with Super Timing BPM lock.">
+            模拟 2023 现代排布流派，适合 J-Core、Anime 与流行电子曲，配合 Super Timing 减少飘轴。
+          </p>
+          <pre class="preset-code">gamemode=standard · difficulty=5.0
+year=2023 · CS=4 · AR=9 · OD=8
+super_timing=True · timer_bpm_threshold=0.85
+temperature=0.85 · export_osz=True</pre>
         </article>
 
-        <article class="glass preset-card">
-          <span class="preset-tag gold" data-zh="实测调优经验" data-en="Playtest Tips">实测调优经验</span>
-          <h4 data-zh="如何缓解前后段难度分化？" data-en="How to tame difficulty spikes?">如何缓解前后段难度分化？</h4>
-          <p data-zh="若电音 Drop 段比主歌突然难一档：把 temperature 降到 0.75–0.80、填上 expression/simple，并用上方波形先看峰值比再进游戏。"
-             data-en="For tracks with quiet verses and intense drops: lower temperature to 0.75–0.80, set descriptor to expression/simple, and inspect peak NPS above first.">
-            若电音 Drop 段比主歌突然难一档：把 <code>temperature</code> 降到 <code>0.75–0.80</code>、填上 <code>expression/simple</code>，并用上方波形先看峰值比再进游戏。
-          </p>
-          <div class="preset-params">
-            1. super_timing=True（电音必开，锁单 BPM）<br/>
-            2. temperature=0.75–0.80（减少高潮突变）<br/>
-            3. descriptor_1=expression/simple
+        <article class="surface preset-card">
+          <div class="preset-top">
+            <span class="preset-idx">03 · TUNING</span>
+            <button type="button" class="copy-btn" data-copy="super_timing=True&#10;temperature=0.75&#10;descriptor_1=expression/simple">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>
+              <span data-zh="复制参数" data-en="Copy">复制参数</span>
+            </button>
           </div>
+          <h3 class="serif" data-zh="缓解前后段难度分化" data-en="Taming Mid/Late Difficulty Spikes">缓解前后段难度分化</h3>
+          <p data-zh="若电音 Drop 段比主歌突然高出一档，把 temperature 降到 0.75–0.80 并加 expression/simple，拖回上方看标尺验证。"
+             data-en="If drops spike far above verses, lower temperature to 0.75–0.80, add expression/simple, then verify with the spike meter above.">
+            若电音 Drop 段比主歌突然高出一档，把 <code>temperature</code> 降到 <code>0.75–0.80</code> 并加 <code>expression/simple</code>，拖回上方看标尺验证。
+          </p>
+          <pre class="preset-code">super_timing=True        # 电音必开，锁单 BPM
+temperature=0.75–0.80    # 收敛高潮密度突变
+descriptor_1=expression/simple</pre>
         </article>
       </div>
+    </section>
 
-      <!-- ── 完整 AI 免责与严禁上传协议卡片 ── -->
-      <section class="glass policy-card" aria-labelledby="policyHeading">
-        <h3 id="policyHeading" data-zh="🛡️ AI 生成免责声明与严禁上传协议（使用即视为同意）" data-en="🛡️ AI Disclaimer &amp; Strict No-Upload Policy">
-          🛡️ AI 生成免责声明与严禁上传协议（使用即视为同意）
-        </h3>
-        <ol class="policy-list">
-          <li data-zh="纯工具定位与 100% AI 标识：本站不提供任何受版权保护歌曲的存储或公开谱面分发；所有配套 Colab/本地脚本产出的谱面均由开源 AI 模型 OliBomby/Mapperatorinator（MIT License）生成。"
-              data-en="Pure Tool Site &amp; 100% AI Attribution: This site hosts no copyrighted audio and distributes no public beatmaps. All maps generated by companion tools come from open-source OliBomby/Mapperatorinator (MIT License).">
-            <strong>纯工具定位与 100% AI 标识</strong>：本站不提供任何受版权保护歌曲的存储或公开谱面分发；所有配套 Colab / 本地脚本产出的谱面均由开源 AI 模型 <strong>OliBomby/Mapperatorinator</strong>（MIT License）生成。
-          </li>
-          <li data-zh="严禁任何上传行为：严禁将任何由本工具链生成的 .osu / .osz 谱面上传至 osu! 官方谱面提交系统（Beatmap Submission）、Ranked / Loved 候选或任何第三方公开谱面站，严禁隐瞒 AI 来源或冒充人工制谱。"
-              data-en="Strictly Prohibited to Upload: You MUST NEVER upload any .osu/.osz beatmaps generated with this toolchain to osu! Beatmap Submission, Ranked/Loved queues, or any public beatmap mirror, nor present them as human-made.">
-            <strong>严禁任何上传行为</strong>：严禁将任何由本工具链生成的 <code>.osu</code> / <code>.osz</code> 谱面上传至 <strong>osu! 官方谱面提交系统（Beatmap Submission）</strong>、Ranked / Loved 候选或任何第三方公开谱面站，严禁隐瞒 AI 来源或冒充人工制谱。
-          </li>
-          <li data-zh="仅限个人私下本地游玩：所有生成结果仅限个人在本地客户端离线娱乐、练习冷门歌曲及 AI 技术研究使用；本站提供的预览器 100% 在本地浏览器内存中运行，不会向服务器上传任何文件。"
-              data-en="Private Offline Play Only: Generated beatmaps are strictly for personal local offline play and technical experimentation. The previewer runs 100% in local browser memory with zero uploads.">
-            <strong>仅限个人私下本地游玩</strong>：所有生成结果仅限个人在本地客户端离线娱乐、练习冷门歌曲及 AI 技术研究使用；本站提供的预览器 100% 在本地浏览器内存中运行，不会向服务器上传任何文件。
-          </li>
-          <li data-zh="无官方关联：osu! 为 ppy Pty Ltd 注册商标；本站（osu.qxtime.dev）为个人非商业技术实验工具站，与 osu! 或 ppy Pty Ltd 无任何官方关联、授权或赞助关系。"
-              data-en="Non-Affiliation: osu! is a registered trademark of ppy Pty Ltd. osu.qxtime.dev is an independent non-commercial tool site not affiliated with or endorsed by ppy Pty Ltd.">
-            <strong>无官方关联</strong>：<code>osu!</code> 为 ppy Pty Ltd 注册商标；本站（<code>osu.qxtime.dev</code>）为个人非商业技术实验工具站，与 osu! 或 ppy Pty Ltd 无任何官方关联、授权或赞助关系。
-          </li>
-        </ol>
-      </section>
-    </main>
+    <!-- ── 克制、完整的 AI 声明与严禁上传条款 ── -->
+    <section class="band" id="policy" aria-labelledby="policyHeading">
+      <div class="band-head band-head-compact">
+        <div>
+          <p class="kicker" data-zh="02 / 合规与边界" data-en="02 / COMPLIANCE &amp; BOUNDARIES">02 / 合规与边界</p>
+          <h2 class="serif" id="policyHeading" data-zh="AI 辅助声明与严禁上传协议" data-en="AI Disclaimer &amp; Strict No-Upload Policy">
+            AI 辅助声明与严禁上传协议
+          </h2>
+        </div>
+        <span class="policy-badge" data-zh="使用即视为同意以下条款" data-en="Use constitutes agreement">使用即视为同意以下条款</span>
+      </div>
 
-    <footer>
+      <div class="policy-grid">
+        <div class="policy-item">
+          <span class="policy-num">01</span>
+          <div>
+            <h3 data-zh="纯工具定位 · 100% AI 溯源" data-en="Pure Tooling · 100% AI Attribution">纯工具定位 · 100% AI 溯源</h3>
+            <p data-zh="本站不托管任何受版权保护音频，也不分发公开谱面；配套脚本产出的谱面均来自开源模型 OliBomby/Mapperatorinator（MIT）。"
+               data-en="This site hosts no copyrighted audio and distributes no public beatmaps. Companion scripts run open-source OliBomby/Mapperatorinator (MIT).">
+              本站不托管任何受版权保护音频，也不分发公开谱面；配套脚本产出的谱面均来自开源模型 OliBomby/Mapperatorinator（MIT）。
+            </p>
+          </div>
+        </div>
+
+        <div class="policy-item">
+          <span class="policy-num">02</span>
+          <div>
+            <h3 data-zh="严禁任何上传与冒充行为" data-en="Strictly No Uploads or Misrepresentation">严禁任何上传与冒充行为</h3>
+            <p data-zh="严禁将任何 AI 谱面提交至 osu! 官方 Beatmap Submission、Ranked / Loved 候选或任何第三方公开谱面站，严禁隐瞒 AI 来源。"
+               data-en="Never submit AI-generated maps to osu! Beatmap Submission, Ranked/Loved queues, or any public mirror, and never disguise them as human-made.">
+              严禁将任何 AI 谱面提交至 osu! 官方 Beatmap Submission、Ranked / Loved 候选或任何第三方公开谱面站，严禁隐瞒 AI 来源。
+            </p>
+          </div>
+        </div>
+
+        <div class="policy-item">
+          <span class="policy-num">03</span>
+          <div>
+            <h3 data-zh="仅限个人私下离线游玩" data-en="Private Personal Offline Play Only">仅限个人私下离线游玩</h3>
+            <p data-zh="所有产出仅用于本地离线娱乐、练习冷门曲目与 AI 技术实验；本页面预览器 100% 在本地浏览器内存运行，零文件上传。"
+               data-en="Outputs are strictly for personal local offline play and technical exploration. The visualizer runs 100% in local browser memory.">
+              所有产出仅用于本地离线娱乐、练习冷门曲目与 AI 技术实验；本页面预览器 100% 在本地浏览器内存运行，零文件上传。
+            </p>
+          </div>
+        </div>
+
+        <div class="policy-item">
+          <span class="policy-num">04</span>
+          <div>
+            <h3 data-zh="独立非商业 · 无官方关联" data-en="Independent &amp; Non-Affiliated">独立非商业 · 无官方关联</h3>
+            <p data-zh="osu! 为 ppy Pty Ltd 注册商标；osu.qxtime.dev 为个人非商业技术实验工具站，与 osu! 及 ppy Pty Ltd 无任何官方关联或授权。"
+               data-en="osu! is a registered trademark of ppy Pty Ltd. osu.qxtime.dev is an independent non-commercial tool site not affiliated with ppy Pty Ltd.">
+              osu! 为 ppy Pty Ltd 注册商标；osu.qxtime.dev 为个人非商业技术实验工具站，与 osu! 及 ppy Pty Ltd 无任何官方关联或授权。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="foot">
       <span>osu.qxtime.dev · Powered by <a href="https://github.com/OliBomby/Mapperatorinator" target="_blank" rel="noopener">Mapperatorinator</a> (MIT)</span>
-      <span data-zh="严禁任何上传行为 · 仅限私下本地游玩 · 与 osu! / ppy 无官方关联" data-en="NO UPLOADS · Private Offline Play Only · Not affiliated with osu! / ppy">
-        严禁任何上传行为 · 仅限私下本地游玩 · 与 osu! / ppy 无官方关联
+      <span data-zh="严禁上传 · 仅限私下本地游玩 · 快捷键：Space 播放 / ←→ 跳转 / S 跳过空段 / T 剧场 / H 音效 / M 静音"
+            data-en="NO UPLOADS · Private Offline Play · Keys: Space Play / ←→ Seek / S Skip Break / T Theater / H SFX / M Mute">
+        严禁上传 · 仅限私下本地游玩 · 快捷键：Space 播放 / ←→ 跳转 / S 跳过空段 / T 剧场 / H 音效 / M 静音
       </span>
     </footer>
+  </main>
+
+  <!-- 首次访问强制 AI 合规确认模态框 -->
+  <div class="modal-backdrop" id="aiGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <p class="kicker" data-zh="使用前确认 · PRIVATE PLAY ONLY" data-en="BEFORE ENTERING · PRIVATE PLAY ONLY">使用前确认 · PRIVATE PLAY ONLY</p>
+        <h2 class="serif" id="gateTitle" data-zh="严禁上传 · 仅限个人私下本地游玩" data-en="Strict No-Upload · Private Offline Play Only">
+          严禁上传 · 仅限个人私下本地游玩
+        </h2>
+      </div>
+      <div class="modal-body">
+        <p data-zh="本站为纯前端本地 .osz 声学预览与开源 AI 制谱（Mapperatorinator）工具站，不托管歌曲、不分发公开谱面。"
+           data-en="This is a 100% client-side .osz beatmap visualizer &amp; open-source AI mapping lab (Mapperatorinator). No songs or maps are hosted here.">
+          本站为纯前端本地 <code>.osz</code> 声学预览与开源 AI 制谱（Mapperatorinator）工具站，不托管歌曲、不分发公开谱面。
+        </p>
+        <p data-zh="任何由本工具链生成的 AI 谱面，严禁上传至 osu! 官方谱面提交系统或任何公开平台，仅限个人私下本地离线游玩。"
+           data-en="Any AI beatmaps generated with these tools MUST NOT be uploaded to osu! or any public platform, and may ONLY be used for private personal offline play.">
+          任何由本工具链生成的 AI 谱面，<strong>严禁上传至 osu! 官方谱面提交系统或任何公开平台</strong>，<strong>仅限个人私下本地离线游玩</strong>。
+        </p>
+        <label class="gate-check">
+          <input type="checkbox" id="gateCheck" />
+          <span data-zh="我已阅读并承诺：绝不将任何 AI 生成谱面用于上传行为，仅作个人私下本地游玩。"
+                data-en="I have read and agree: I will NEVER upload AI-generated beatmaps and will only play them privately offline.">
+            我已阅读并承诺：绝不将任何 AI 生成谱面用于上传行为，仅作个人私下本地游玩。
+          </span>
+        </label>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-primary modal-full-btn" id="gateConfirm" disabled
+                data-zh="同意协议并进入控制台" data-en="Agree &amp; Enter Console">
+          同意协议并进入控制台
+        </button>
+      </div>
+    </div>
   </div>
 
-  <!-- 首次访问强制 AI 合规确认弹窗 -->
-  <div class="gate" id="aiGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle" hidden>
-    <div class="gate-card">
-      <h2 id="gateTitle" data-zh="⚠️ 使用前请确认：严禁上传 · 仅限个人私下游玩" data-en="⚠️ Confirm Before Entering: No Uploads · Private Play Only">
-        ⚠️ 使用前请确认：严禁上传 · 仅限个人私下游玩
-      </h2>
-      <p data-zh="本站是一个纯前端本地 .osz 谱面预览与 AI 制谱（Mapperatorinator）工具站，不托管歌曲、不分发谱面。"
-         data-en="This is a 100% client-side .osz beatmap visualizer &amp; AI mapping guide (Mapperatorinator). No songs or maps are hosted here.">
-        本站是一个纯前端本地 <code>.osz</code> 谱面预览与 AI 制谱（Mapperatorinator）工具站，不托管歌曲、不分发谱面。
-      </p>
-      <p data-zh="任何通过本工具链生成的 AI 谱面，严禁用于任何上传行为（包括 osu! 官方谱面提交系统及任何公开谱面站），只得用于个人私下本地离线游玩。"
-         data-en="Any AI beatmaps generated with these tools MUST NOT be uploaded to osu! or any public site, and may ONLY be used for private personal offline play.">
-        任何通过本工具链生成的 AI 谱面，<strong>严禁用于任何上传行为</strong>（包括 osu! 官方谱面提交系统及任何公开谱面站），<strong>只得用于个人私下本地离线游玩</strong>。
-      </p>
-      <label class="gate-check">
-        <input type="checkbox" id="gateCheck" />
-        <span data-zh="我已阅读并承诺：绝不将任何 AI 生成谱面用于上传行为，仅作个人私下本地游玩。"
-              data-en="I have read and agree: I will NEVER upload AI-generated beatmaps and will only play them privately offline.">
-          我已阅读并承诺：绝不将任何 AI 生成谱面用于上传行为，仅作个人私下本地游玩。
-        </span>
-      </label>
-      <button type="button" class="btn btn-glow gate-btn" id="gateConfirm" disabled
-              data-zh="同意协议并进入工坊" data-en="Agree &amp; Enter Studio">
-        同意协议并进入工坊
-      </button>
+  <!-- 顶栏徽标点击展开的完整协议弹窗 -->
+  <div class="modal-backdrop" id="policyModal" role="dialog" aria-modal="true" aria-labelledby="policyModalTitle" hidden>
+    <div class="modal-card">
+      <div class="modal-head modal-head-row">
+        <div>
+          <p class="kicker" data-zh="AI 合规声明" data-en="AI COMPLIANCE">AI 合规声明</p>
+          <h2 class="serif" id="policyModalTitle" data-zh="严禁上传与私用边界" data-en="No-Upload &amp; Private Use Terms">
+            严禁上传与私用边界
+          </h2>
+        </div>
+        <button type="button" class="icon-btn" id="policyCloseBtn" aria-label="Close">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <ul class="modal-list">
+          <li data-zh="纯本地解析：所有 .osz / .osu 音频与谱面仅在浏览器内存中解码，零数据上传服务器。"
+              data-en="100% Local: All .osz / .osu audio and beatmaps decode strictly in local browser memory.">
+            纯本地解析：所有 <code>.osz</code> / <code>.osu</code> 音频与谱面仅在浏览器内存中解码，零数据上传服务器。
+          </li>
+          <li data-zh="严禁提交官方：严禁将 AI 生成谱面上传至 osu! 官方提交队列或任何第三方公开站。"
+              data-en="No Public Uploads: Never submit AI-generated maps to osu! Beatmap Submission or public mirrors.">
+            严禁提交官方：严禁将 AI 生成谱面上传至 osu! 官方提交队列或任何第三方公开站。
+          </li>
+          <li data-zh="自动标识保护：配套 Colab 与本页导出功能默认注入 [AI - Private Only] 与 DO-NOT-UPLOAD 标签。"
+              data-en="Automatic Tagging: Companion Colab and local export stamp [AI - Private Only] and DO-NOT-UPLOAD metadata.">
+            自动标识保护：配套 Colab 与本页导出功能默认注入 <code>[AI - Private Only]</code> 与 <code>DO-NOT-UPLOAD</code> 标签。
+          </li>
+          <li data-zh="独立工具站：osu! 为 ppy Pty Ltd 注册商标，本站与官方无任何关联或赞助。"
+              data-en="Non-Affiliation: osu! is a trademark of ppy Pty Ltd; this independent tool site has no official affiliation.">
+            独立工具站：<code>osu!</code> 为 ppy Pty Ltd 注册商标，本站与官方无任何关联或赞助。
+          </li>
+        </ul>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-primary modal-full-btn" id="policyAckBtn"
+                data-zh="我已了解" data-en="Understood">我已了解</button>
+      </div>
     </div>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/zip.js?v=cd4ad4ee9e"></script>
-  <script src="js/osu.js?v=5fde8aa24f"></script>
-  <script src="js/player.js?v=b5e2500e86"></script>
-  <script src="js/app.js?v=c0b7f442da"></script>
+  <script src="js/zip.js?v=748481490e"></script>
+  <script src="js/osu.js?v=c60af94fc7"></script>
+  <script src="js/hitsound.js?v=44286fa4cd"></script>
+  <script src="js/demo.js?v=e6cd1f0e77"></script>
+  <script src="js/player.js?v=989a00c8a4"></script>
+  <script src="js/app.js?v=1db38c5cc9"></script>
 </body>
 </html>

@@ -1,11 +1,11 @@
 {
-  "name": "osu! AI 谱面工坊 · qxtime.dev",
+  "name": "osu! Lab · qxtime.dev",
   "short_name": "osu! Lab",
-  "description": "纯前端本地 .osz/.osu 实时预览与 Google Colab AI 制谱工具站（严禁上传，仅限私下本地游玩）",
+  "description": "纯前端本地 .osz/.osu 暗室声学预览控制台与 Google Colab AI 制谱台（严禁上传，仅限私下本地游玩）",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#060812",
-  "theme_color": "#060812",
+  "background_color": "#0f0f0f",
+  "theme_color": "#0f0f0f",
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
