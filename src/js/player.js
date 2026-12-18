@@ -275,7 +275,7 @@
     if (bgUrl) {
       var img = new Image();
       var self = this;
-      img.onload = function () { self.bgImage = img; };
+      img.onload = function () { self.bgImage = img; if (self.onBgLoad) self.onBgLoad(); };
       img.src = bgUrl;
     }
   };

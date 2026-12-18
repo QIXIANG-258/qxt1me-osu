@@ -1093,7 +1093,7 @@ html[data-theme="light"] .timeline-box {
   transform: translateY(-50%);
   font-size: 11.5px;
   letter-spacing: .04em;
-  color: rgba(242, 241, 237, .42);
+  color: rgba(242, 241, 237, .68);
   pointer-events: none;
   transition: opacity .25s var(--ease);
 }
@@ -1874,7 +1874,7 @@ html[data-theme="light"] .timeline-box {
 .modal-foot {
   padding: 14px 24px 20px;
 }
-.modal-full-btn { width: 100%; min-height: 38px; }
+.modal-full-btn { width: 100%; min-height: 44px; }
 
 /* ── Toast ── */
 .toast {
@@ -1956,6 +1956,9 @@ html[data-theme="light"] .timeline-box {
   .brand-sub { display: none; }
   .nav-link[href="#colab"] { display: none; }
   .top-nav { gap: 8px; }
+  .icon-btn { min-width: 40px; height: 40px; }
+  .lang-btn { width: 40px; min-width: 40px; height: 40px; }
+  .play-btn { min-height: 40px; }
   .kbd-hint { display: none; }
   .stage-bar { flex-wrap: wrap; }
   .stage-wrap { aspect-ratio: 4 / 3; }

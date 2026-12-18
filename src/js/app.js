@@ -108,7 +108,10 @@
     rootStyle.setProperty("--accent-rgb", currentAccent.join(", "));
     rootStyle.setProperty("--accent-2-rgb", currentAccent2.join(", "));
     rootStyle.setProperty("--ambient-opacity", String(ambientAlpha != null ? ambientAlpha : 0.85));
-    if (player) player.setAccent(currentAccent, currentAccent2);
+    if (player) {
+      player.setAccent(currentAccent, currentAccent2);
+      requestRenderOnce();
+    }
     drawDensityTimeline();
   }
 
@@ -279,6 +282,7 @@
     if (hitsound) hitsound.setSkin(activeSkin);
     syncSkinUI();
     drawDensityTimeline();
+    requestRenderOnce();
     if (notify) {
       var m = SKIN_META[activeSkin];
       showToast(lang === "en" ? ("Skin & SFX: " + m.labelEn) : ("已切换皮肤与音效：" + m.labelZh));
@@ -415,6 +419,7 @@
       try { audioEl.currentTime = clamped / 1000; } catch (_) {}
     }
     syncHitCursor(clamped);
+    requestRenderOnce();
   }
 
   function setPlaying(on) {
@@ -429,12 +434,15 @@
         audioEl.play().catch(function () {
           state.playing = false;
           syncPlayBtn();
+          syncLoop();
         });
       } else {
         audioEl.pause();
       }
     }
     syncPlayBtn();
+    syncLoop();
+    requestRenderOnce();
   }
 
   function syncPlayBtn() {
@@ -878,6 +886,8 @@
     renderTelemetry(map);
     syncPlayBtn();
     drawDensityTimeline();
+    syncLoop();
+    requestRenderOnce();
 
     if (autoPlay) {
       setPlaying(true);
@@ -1072,7 +1082,7 @@
     var tb = $("theaterBtn");
     if (tb) tb.setAttribute("aria-pressed", next ? "true" : "false");
     requestAnimationFrame(function () {
-      if (player) player.resize();
+      if (player) { player.resize(); requestRenderOnce(); }
       drawDensityTimeline();
       updateDockArrows();
     });
@@ -1149,12 +1159,15 @@
       var v = parseInt(e.target.value, 10) || 22;
       if (player) player.scrollSpeed = v;
       $("scrollVal").textContent = String(v);
+      requestRenderOnce();
     });
   }
 
   audioEl.addEventListener("ended", function () {
     state.playing = false;
     syncPlayBtn();
+    syncLoop();
+    requestRenderOnce();
   });
 
   // Preset copy buttons
@@ -1436,28 +1449,17 @@
     if (player) player.resize();
     drawDensityTimeline();
     updateDockArrows();
+    requestRenderOnce();
   });
 
-  /* ── 11. 60fps Master Render Loop ── */
-  function tick(ts) {
-    if (!state.lastFrameTs) state.lastFrameTs = ts;
-    var dt = Math.min(60, ts - state.lastFrameTs);
-    state.lastFrameTs = ts;
+  /* ── 11. On-Demand 60fps Master Render Loop ── */
+  var rafId;
+  var onceQueued;
 
-    if (state.playing && !state.audioUrl && state.activeMap) {
-      var rate = state.playbackRate || 1;
-      state.virtualTimeMs += dt * rate;
-      if (state.virtualTimeMs >= totalDurationMs()) {
-        state.virtualTimeMs = 0;
-        state.playing = false;
-        syncPlayBtn();
-      }
-    }
-
+  function renderFrame() {
     var now = currentTimeMs();
     updateSkipState(now);
-    fireDueHitsounds(now);
-    var energy = sampleAudioEnergy();
+    var energy = state.playing ? sampleAudioEnergy() : 0;
     if (player) player.render(now, energy);
 
     if (state.activeMap) {
@@ -1468,12 +1470,59 @@
       }
       drawDensityTimeline();
     }
-    requestAnimationFrame(tick);
   }
+
+  function requestRenderOnce() {
+    if (rafId || onceQueued) return;
+    onceQueued = true;
+    requestAnimationFrame(function () {
+      onceQueued = false;
+      if (!rafId) renderFrame();
+    });
+  }
+
+  function syncLoop() {
+    var needLoop = !!(state.playing && state.activeMap && !document.hidden);
+    if (needLoop && !rafId) {
+      state.lastFrameTs = 0;
+      rafId = requestAnimationFrame(tick);
+    } else if (!needLoop && rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+  }
+
+  function tick(ts) {
+    rafId = 0;
+    if (!state.playing || !state.activeMap || document.hidden) return;
+    if (!state.lastFrameTs) state.lastFrameTs = ts;
+    var dt = Math.min(60, ts - state.lastFrameTs);
+    state.lastFrameTs = ts;
+
+    if (!state.audioUrl) {
+      var rate = state.playbackRate || 1;
+      state.virtualTimeMs += dt * rate;
+      if (state.virtualTimeMs >= totalDurationMs()) {
+        state.virtualTimeMs = 0;
+        state.playing = false;
+        syncPlayBtn();
+      }
+    }
+
+    fireDueHitsounds(currentTimeMs());
+    renderFrame();
+
+    if (state.playing && state.activeMap && !document.hidden) {
+      rafId = requestAnimationFrame(tick);
+    }
+  }
+
+  if (player) player.onBgLoad = requestRenderOnce;
+  document.addEventListener("visibilitychange", syncLoop);
 
   applyLang();
   syncPlayBtn();
-  requestAnimationFrame(tick);
+  requestRenderOnce();
 
   (function reportVisit() {
     if (location.hostname !== "osu.qxtime.dev") return;
