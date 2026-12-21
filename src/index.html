@@ -28,7 +28,7 @@
   <link rel="apple-touch-icon" href="/icon-180.png" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <script src="js/init.js?v=f606d603ca"></script>
-  <link rel="stylesheet" href="css/fonts.css?v=5ba76723c8" />
+  <link rel="stylesheet" href="css/fonts.css?v=83c3af1723" />
   <link rel="stylesheet" href="css/style.css?v=f8fe1308f5" />
 </head>
 <body>
@@ -407,9 +407,9 @@
           <h2 class="serif" id="colabHeading" data-zh="Google Colab 免费 GPU 在线制谱" data-en="Free Google Colab GPU Beatmap Generator">
             Google Colab 免费 GPU 在线制谱
           </h2>
-          <p class="band-lede" data-zh="完全免费，在你的 Google Colab 云端 GPU 上运行开源 Mapperatorinator-v32（自动适配各档显卡算力，支持多模式同包与自定义封面），本站零服务器算力、不接收也不留存任何音频。"
-             data-en="100% free — run open-source Mapperatorinator-v32 on your own Google Colab GPU (auto-tuned across GPU tiers, with multi-mode batching &amp; custom covers). Zero server compute or audio retention.">
-            完全免费，在你的 Google Colab 云端 GPU 上运行开源 Mapperatorinator-v32（自动适配各档显卡算力，支持多模式同包与自定义封面），本站零服务器算力、不接收也不留存任何音频。
+          <p class="band-lede" data-zh="完全免费，在你的 Google Colab 云端 GPU 上运行开源 Mapperatorinator-v32（自动适配各档显卡算力，内置 Standard 跳图/叠图/串图/科技流派预设与同曲四流派对比包，支持多模式同包与自定义封面），本站零服务器算力、不接收也不留存任何音频。"
+             data-en="100% free — run open-source Mapperatorinator-v32 on your own Google Colab GPU (auto-tuned across GPU tiers, with Standard Jump/Overlap/Stream/Tech presets, 4-style batch pack, multi-mode batching &amp; custom covers). Zero server compute or audio retention.">
+            完全免费，在你的 Google Colab 云端 GPU 上运行开源 Mapperatorinator-v32（自动适配各档显卡算力，内置 Standard 跳图/叠图/串图/科技流派预设与同曲四流派对比包，支持多模式同包与自定义封面），本站零服务器算力、不接收也不留存任何音频。
           </p>
         </div>
         <div class="band-actions">
@@ -445,39 +445,39 @@ temperature=0.80 · descriptor=expression/simple</pre>
 
         <article class="surface preset-card">
           <div class="preset-top">
-            <span class="preset-idx">02 · STANDARD</span>
-            <button type="button" class="copy-btn" data-copy="gamemode=standard&#10;difficulty=5.0&#10;year=2023&#10;cs=4&#10;ar=9&#10;od=8&#10;super_timing=True&#10;timer_bpm_threshold=0.85&#10;temperature=0.85&#10;export_osz=True">
+            <span class="preset-idx">02 · STANDARD PRESETS</span>
+            <button type="button" class="copy-btn" data-copy="std_style_preset=跳图 · 尖角大跳（Jump / Aim）&#10;apply_preset_tuning=True&#10;# 跳图: cfg=2.0 +jumps/sharp/wide -streams/overlaps&#10;# 叠图: cfg=2.1 +overlaps/perfect stacks -clean/wide&#10;# 串图: cfg=2.1 +streams/flow aim/bursts -jumps/slider tech&#10;# 科技: cfg=2.2 +tech/slider tech/finger control -simple">
               <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>
               <span data-zh="复制参数" data-en="Copy">复制参数</span>
             </button>
           </div>
-          <h3 class="serif" data-zh="5★ 现代电音 / 流行预设" data-en="5★ Modern EDM &amp; Pop Preset">5★ 现代电音 / 流行预设</h3>
-          <p data-zh="模拟 2023 现代排布流派，适合 J-Core、Anime 与流行电子曲，配合 Super Timing 减少飘轴。"
-             data-en="2023 modern mapping style for J-Core, anime, and electronic pop with Super Timing BPM lock.">
-            模拟 2023 现代排布流派，适合 J-Core、Anime 与流行电子曲，配合 Super Timing 减少飘轴。
+          <h3 class="serif" data-zh="Std 跳图 / 叠图 / 串图 / 科技预设" data-en="Std Jump / Overlap / Stream / Tech Presets">Std 跳图 / 叠图 / 串图 / 科技预设</h3>
+          <p data-zh="告别默认公式排布：通过正负双向标签 + CFG 2.0–2.2 强引导区分 7 大流派，也支持「同曲四流派对比包」一次出四谱。"
+             data-en="Break formulaic Std patterns: positive/negative tags + CFG 2.0–2.2 separate 7 playstyles, plus a 4-style batch pack in one .osz.">
+            告别默认公式排布：通过正负双向标签 + CFG 2.0–2.2 强引导区分 7 大流派，也支持「同曲四流派对比包」一次出四谱。
           </p>
-          <pre class="preset-code">gamemode=standard · difficulty=5.0
-year=2023 · CS=4 · AR=9 · OD=8
-super_timing=True · timer_bpm_threshold=0.85
-temperature=0.85 · export_osz=True</pre>
+          <pre class="preset-code">Jump    · cfg=2.0 +jumps/sharp -streams/overlaps
+Overlap · cfg=2.1 +overlaps/stacks -clean/wide
+Stream  · cfg=2.1 +streams/flow aim -jumps
+Tech    · cfg=2.2 +slider tech/aim control -simple</pre>
         </article>
 
         <article class="surface preset-card">
           <div class="preset-top">
             <span class="preset-idx">03 · TUNING</span>
-            <button type="button" class="copy-btn" data-copy="super_timing=True&#10;temperature=0.75&#10;descriptor_1=expression/simple">
+            <button type="button" class="copy-btn" data-copy="super_timing=True&#10;cfg_scale=2.0&#10;temperature=0.92&#10;negative_descriptor_1=expression/repetition">
               <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>
               <span data-zh="复制参数" data-en="Copy">复制参数</span>
             </button>
           </div>
-          <h3 class="serif" data-zh="缓解前后段难度分化" data-en="Taming Mid/Late Difficulty Spikes">缓解前后段难度分化</h3>
-          <p data-zh="若电音 Drop 段比主歌突然高出一档，把 temperature 降到 0.75–0.80 并加 expression/simple，拖回上方看标尺验证。"
-             data-en="If drops spike far above verses, lower temperature to 0.75–0.80, add expression/simple, then verify with the spike meter above.">
-            若电音 Drop 段比主歌突然高出一档，把 <code>temperature</code> 降到 <code>0.75–0.80</code> 并加 <code>expression/simple</code>，拖回上方看标尺验证。
+          <h3 class="serif" data-zh="去公式化 &amp; 缓解难度分化" data-en="Less Formulaic &amp; Taming Spikes">去公式化 &amp; 缓解难度分化</h3>
+          <p data-zh="觉得 Std 太公式可把 temperature 提到 0.92–0.98 并用 CFG 1.8–2.4 挂负向标签；若 Drop 突刺过猛，则降到 0.75–0.80 加 expression/simple。"
+             data-en="For more creative Std maps, raise temperature to 0.92–0.98 with CFG 1.8–2.4 and negative tags; to tame drop spikes, drop to 0.75–0.80 + expression/simple.">
+            觉得 Std 太公式可把 <code>temperature</code> 提到 <code>0.92–0.98</code> 并用 <code>CFG 1.8–2.4</code> 挂负向标签；若 Drop 突刺过猛，则降到 <code>0.75–0.80</code> 加 <code>expression/simple</code>。
           </p>
-          <pre class="preset-code">super_timing=True        # 电音必开，锁单 BPM
-temperature=0.75–0.80    # 收敛高潮密度突变
-descriptor_1=expression/simple</pre>
+          <pre class="preset-code">去公式 · CFG=1.8–2.4 · temp=0.92–0.98 + 负向标签
+控突刺 · super_timing=True · temp=0.75–0.80
+       · descriptor_1=expression/simple</pre>
         </article>
       </div>
     </section>

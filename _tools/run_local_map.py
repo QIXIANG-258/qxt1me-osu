@@ -27,6 +27,45 @@ AI_HEADER_COMMENT = (
 )
 AI_TAGS = ["AI-Generated", "Mapperatorinator", "DO-NOT-UPLOAD", "Private-Play-Only"]
 
+STD_PRESETS = {
+    "auto": None,
+    "jump": {
+        "pos": ["skillset/jumps", "jumps/sharp", "jumps/wide", "jumps/back and forth"],
+        "neg": ["skillset/streams", "streams/flow aim", "tech/slider tech", "reading/overlaps"],
+        "cfg": 2.0, "temp": 0.92, "top_p": 0.92, "sv": 1.6, "year": 2021, "snap_overlaps": False, "tag": "Jump",
+    },
+    "cross_jump": {
+        "pos": ["skillset/jumps", "jumps/cross-screen", "jumps/triangles", "style/clean"],
+        "neg": ["skillset/streams", "streams/bursts", "tech/slider tech", "reading/overlaps"],
+        "cfg": 2.2, "temp": 0.90, "top_p": 0.92, "sv": 1.7, "year": 2020, "snap_overlaps": False, "tag": "CrossJump",
+    },
+    "overlap": {
+        "pos": ["reading/overlaps", "reading/perfect stacks", "reading/visually dense", "skillset/reading"],
+        "neg": ["style/clean", "jumps/cross-screen", "jumps/wide", "expression/simple"],
+        "cfg": 2.1, "temp": 0.95, "top_p": 0.94, "sv": 1.3, "year": 2017, "snap_overlaps": True, "tag": "Overlap",
+    },
+    "stream": {
+        "pos": ["skillset/streams", "streams/flow aim", "streams/bursts", "streams/stamina"],
+        "neg": ["jumps/back and forth", "jumps/cross-screen", "tech/slider tech", "gimmick/slider only"],
+        "cfg": 2.1, "temp": 0.90, "top_p": 0.92, "sv": 1.5, "year": 2022, "snap_overlaps": False, "tag": "Stream",
+    },
+    "spaced_stream": {
+        "pos": ["skillset/streams", "streams/spaced streams", "streams/flow aim", "streams/bursts"],
+        "neg": ["reading/overlaps", "expression/simple", "gimmick/slider only"],
+        "cfg": 2.2, "temp": 0.92, "top_p": 0.92, "sv": 1.6, "year": 2022, "snap_overlaps": False, "tag": "SpacedStream",
+    },
+    "tech": {
+        "pos": ["skillset/tech", "tech/slider tech", "tech/finger control", "tech/aim control", "sliders/complex slidershapes"],
+        "neg": ["expression/simple", "jumps/back and forth", "expression/repetition"],
+        "cfg": 2.2, "temp": 0.98, "top_p": 0.95, "sv": 1.8, "year": 2023, "snap_overlaps": False, "tag": "Tech",
+    },
+    "alt": {
+        "pos": ["skillset/alt", "tech/finger control", "expression/high contrast", "streams/bursts"],
+        "neg": ["expression/simple", "jumps/back and forth", "style/distance snap"],
+        "cfg": 2.0, "temp": 0.95, "top_p": 0.94, "sv": 1.5, "year": 2022, "snap_overlaps": False, "tag": "Alt",
+    },
+}
+
 
 def find_ffmpeg_dir() -> str | None:
     shim_dir = ROOT / "_engine" / "_bin"
@@ -126,8 +165,13 @@ def main():
     parser.add_argument("audio", help="Path to local .mp3 or .ogg audio file")
     parser.add_argument("--model", default="v32", choices=["v32", "v32-mini", "v31", "v30"], help="Inference config (default: v32)")
     parser.add_argument("--mode", default="standard", choices=["standard", "taiko", "ctb", "mania"], help="osu! gamemode")
+    parser.add_argument("--std-preset", default="auto", choices=list(STD_PRESETS.keys()), help="Standard playstyle preset: jump/cross_jump/overlap/stream/spaced_stream/tech/alt")
     parser.add_argument("--difficulty", type=float, default=5.0, help="Target Star Rating (default: 5.0)")
-    parser.add_argument("--year", type=int, default=2023, help="Simulated mapping year (2007-2023)")
+    parser.add_argument("--year", type=int, default=-1, help="Simulated mapping year (2007-2024; -1 = preset/2023)")
+    parser.add_argument("--cfg-scale", type=float, default=-1.0, help="CFG guidance scale (>1 activates negative descriptors; -1 = preset/1.0)")
+    parser.add_argument("--temperature", type=float, default=-1.0, help="Sampling temperature (-1 = preset/0.90)")
+    parser.add_argument("--top-p", type=float, default=-1.0, help="Top-p sampling (-1 = preset/0.92)")
+    parser.add_argument("--sv", type=float, default=-1.0, help="Slider multiplier (-1 = preset/1.4)")
     parser.add_argument("--mapper-id", type=int, default=-1, help="Optional ranked mapper user ID for style")
     parser.add_argument("--keycount", type=int, default=4, help="Keycount for mania mode (default: 4)")
     parser.add_argument("--hold-note-ratio", type=float, default=-1.0, help="Mania hold note ratio 0-1 (-1=auto)")
@@ -173,6 +217,13 @@ def main():
     mode_idx = {"standard": 0, "taiko": 1, "ctb": 2, "mania": 3}[args.mode]
     before = set(out_dir.glob("*"))
 
+    preset = STD_PRESETS.get(args.std_preset) if mode_idx == 0 else None
+    eff_year = args.year if args.year > 0 else (preset["year"] if preset else 2023)
+    eff_cfg = args.cfg_scale if args.cfg_scale > 0 else (preset["cfg"] if preset else 1.0)
+    eff_temp = args.temperature if args.temperature > 0 else (preset["temp"] if preset else 0.90)
+    eff_top_p = args.top_p if args.top_p > 0 else (preset["top_p"] if preset else 0.92)
+    eff_sv = args.sv if args.sv > 0 else (preset["sv"] if preset else 1.4)
+
     cmd = [
         sys.executable,
         str(ENGINE_DIR / "inference.py"),
@@ -181,10 +232,21 @@ def main():
         f"output_path={out_dir.as_posix()}",
         f"gamemode={mode_idx}",
         f"difficulty={args.difficulty}",
-        f"year={args.year}",
+        f"year={eff_year}",
+        f"cfg_scale={eff_cfg}",
+        f"temperature={eff_temp}",
+        f"top_p={eff_top_p}",
+        f"slider_multiplier={eff_sv}",
         f"export_osz={'false' if args.no_osz else 'true'}",
         "use_server=false",
     ]
+    if preset:
+        pos_s = "[" + ",".join(f"'{t}'" for t in preset["pos"]) + "]"
+        neg_s = "[" + ",".join(f"'{t}'" for t in preset["neg"]) + "]"
+        cmd.append(f"descriptors={pos_s}")
+        cmd.append(f"negative_descriptors={neg_s}")
+        if preset["snap_overlaps"]:
+            cmd.append("snap_near_perfect_overlaps=true")
     if args.mapper_id > 0:
         cmd.append(f"mapper_id={args.mapper_id}")
     if mode_idx == 3:
@@ -204,8 +266,9 @@ def main():
         cmd.append(f"title='{args.title}'")
     if args.artist:
         cmd.append(f"artist='{args.artist}'")
-    if args.version:
-        cmd.append(f"version='{args.version}'")
+    eff_ver = args.version or (f"Std {args.difficulty:.1f}★ {preset['tag']}" if preset else "")
+    if eff_ver:
+        cmd.append(f"version='{eff_ver}'")
 
     print("[RUN]", " ".join(cmd))
     res = subprocess.run(cmd, cwd=str(ENGINE_DIR), env=env)
