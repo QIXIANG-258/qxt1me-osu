@@ -23,7 +23,7 @@ FONTS_CSS = SRC / "css" / "fonts.css"
 
 SERIF_CACHE = Path(os.environ.get(
     "QX_SERIF_CACHE",
-    r"C:\Users\qixiang\Desktop\个人摄影网站\_tools\_fonts_cache",
+    r"D:\QX_t1me_plan\_origin\个人摄影网站\_tools\_fonts_cache",
 ))
 UNIVERSE_FONTS = Path(os.environ.get(
     "UNIVERSE_FONTS",
