@@ -413,7 +413,7 @@
           </p>
         </div>
         <div class="band-actions">
-          <a class="btn btn-primary" href="https://colab.research.google.com/github/QIXIANG-258/qxt1me-osu/blob/main/colab/mapperatorinator_qxtime.ipynb" target="_blank" rel="noopener">
+          <a class="btn btn-primary" id="colabOpenBtn" href="https://colab.research.google.com/github/QIXIANG-258/qxt1me-osu/blob/main/colab/mapperatorinator_qxtime.ipynb" target="_blank" rel="noopener">
             <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
             <span data-zh="在 Google Colab 中打开" data-en="Open in Google Colab">在 Google Colab 中打开</span>
           </a>
@@ -542,7 +542,7 @@ Tech    · cfg=2.2 +slider tech/aim control -simple</pre>
     </section>
 
     <footer class="foot">
-      <span>osu.qxtime.dev · Powered by <a href="https://github.com/OliBomby/Mapperatorinator" target="_blank" rel="noopener">Mapperatorinator</a> (MIT)</span>
+      <span>osu.qxtime.dev · v1.2 · 2026-12-25 · Powered by <a href="https://github.com/OliBomby/Mapperatorinator" target="_blank" rel="noopener">Mapperatorinator</a> (MIT)</span>
       <span data-zh="严禁上传 · 仅限私下本地游玩 · 快捷键：Space 播放 / ←→ 跳转 / S 跳过空段 / T 剧场 / H 音效 / M 静音"
             data-en="NO UPLOADS · Private Offline Play · Keys: Space Play / ←→ Seek / S Skip Break / T Theater / H SFX / M Mute">
         严禁上传 · 仅限私下本地游玩 · 快捷键：Space 播放 / ←→ 跳转 / S 跳过空段 / T 剧场 / H 音效 / M 静音
@@ -550,14 +550,19 @@ Tech    · cfg=2.2 +slider tech/aim control -simple</pre>
     </footer>
   </main>
 
-  <!-- 首次访问强制 AI 合规确认模态框 -->
+  <!-- 按需弹出的 AI 合规确认模态框（打开本地文件 / 导出 / 跳转 Colab 时触发，不影响免费试看内置演示） -->
   <div class="modal-backdrop" id="aiGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle" hidden>
     <div class="modal-card">
-      <div class="modal-head">
-        <p class="kicker" data-zh="使用前确认 · PRIVATE PLAY ONLY" data-en="BEFORE ENTERING · PRIVATE PLAY ONLY">使用前确认 · PRIVATE PLAY ONLY</p>
-        <h2 class="serif" id="gateTitle" data-zh="严禁上传 · 仅限个人私下本地游玩" data-en="Strict No-Upload · Private Offline Play Only">
-          严禁上传 · 仅限个人私下本地游玩
-        </h2>
+      <div class="modal-head modal-head-row">
+        <div>
+          <p class="kicker" data-zh="操作前确认 · PRIVATE PLAY ONLY" data-en="BEFORE CONTINUING · PRIVATE PLAY ONLY">操作前确认 · PRIVATE PLAY ONLY</p>
+          <h2 class="serif" id="gateTitle" data-zh="严禁上传 · 仅限个人私下本地游玩" data-en="Strict No-Upload · Private Offline Play Only">
+            严禁上传 · 仅限个人私下本地游玩
+          </h2>
+        </div>
+        <button type="button" class="icon-btn" id="gateCloseBtn" aria-label="Close">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
       </div>
       <div class="modal-body">
         <p data-zh="本站为纯前端本地 .osz 声学预览与开源 AI 制谱（Mapperatorinator）工具站，不托管歌曲、不分发公开谱面。"
@@ -578,8 +583,8 @@ Tech    · cfg=2.2 +slider tech/aim control -simple</pre>
       </div>
       <div class="modal-foot">
         <button type="button" class="btn btn-primary modal-full-btn" id="gateConfirm" disabled
-                data-zh="同意协议并进入控制台" data-en="Agree &amp; Enter Console">
-          同意协议并进入控制台
+                data-zh="同意协议并继续" data-en="Agree &amp; Continue">
+          同意协议并继续
         </button>
       </div>
     </div>
@@ -633,6 +638,6 @@ Tech    · cfg=2.2 +slider tech/aim control -simple</pre>
   <script src="js/hitsound.js?v=acec94f160"></script>
   <script src="js/demo.js?v=4a64377b3f"></script>
   <script src="js/player.js?v=a797ba8df4"></script>
-  <script src="js/app.js?v=5dffc570a1"></script>
+  <script src="js/app.js?v=694919ec69"></script>
 </body>
 </html>

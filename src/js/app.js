@@ -66,11 +66,29 @@
     if (state.activeMap) renderTelemetry(state.activeMap);
   }
 
-  /* ── 2. Mandatory First-Visit Gate & Topbar Policy Modal ── */
+  /* ── 2. Action-Gated AI Compliance Modal & Topbar Policy Modal ── */
+  // 允许访客先免弹窗试看内置 Demo 与声学体检面板；仅在打开本地谱面、导出或跳转 Colab 时要求确认一次。
   var gate = $("aiGate");
   var gateCheck = $("gateCheck");
   var gateConfirm = $("gateConfirm");
-  if (gate && !localStorage.getItem(ACK_KEY)) {
+  var gateCloseBtn = $("gateCloseBtn");
+  var pendingAckAction = null;
+
+  function hasPrivateAck() {
+    try { return localStorage.getItem(ACK_KEY) === "1"; } catch (_) { return false; }
+  }
+  function closeAiGate() {
+    if (gate) gate.hidden = true;
+    pendingAckAction = null;
+  }
+  function requirePrivateAck(action) {
+    if (hasPrivateAck() || !gate) {
+      if (typeof action === "function") action();
+      return;
+    }
+    pendingAckAction = action;
+    if (gateCheck) gateCheck.checked = false;
+    if (gateConfirm) gateConfirm.disabled = true;
     gate.hidden = false;
   }
   if (gateCheck && gateConfirm) {
@@ -79,9 +97,21 @@
     });
     gateConfirm.addEventListener("click", function () {
       try { localStorage.setItem(ACK_KEY, "1"); } catch (_) {}
+      var fn = pendingAckAction;
+      pendingAckAction = null;
       gate.hidden = true;
+      if (typeof fn === "function") fn();
     });
   }
+  if (gateCloseBtn) gateCloseBtn.addEventListener("click", closeAiGate);
+  if (gate) {
+    gate.addEventListener("click", function (e) {
+      if (e.target === gate) closeAiGate();
+    });
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && gate && !gate.hidden) closeAiGate();
+  });
 
   var policyModal = $("policyModal");
   function setPolicyOpen(open) {
@@ -1029,11 +1059,23 @@
   var timelineBox = $("timelineBox");
   var timelineTip = $("timelineTip");
 
-  if ($("openFileBtn")) $("openFileBtn").addEventListener("click", function () { fileInput.click(); });
-  if ($("heroPickBtn")) $("heroPickBtn").addEventListener("click", function () { fileInput.click(); });
+  if ($("openFileBtn")) $("openFileBtn").addEventListener("click", function () {
+    requirePrivateAck(function () { fileInput.click(); });
+  });
+  if ($("heroPickBtn")) $("heroPickBtn").addEventListener("click", function () {
+    requirePrivateAck(function () { fileInput.click(); });
+  });
   if ($("heroDemoMania")) $("heroDemoMania").addEventListener("click", function () { launchDemo(0); });
   if ($("heroDemoStd")) $("heroDemoStd").addEventListener("click", function () { launchDemo(1); });
   if ($("demoSwitchBtn")) $("demoSwitchBtn").addEventListener("click", function () { launchDemo(undefined); });
+  if ($("colabOpenBtn")) {
+    $("colabOpenBtn").addEventListener("click", function (e) {
+      if (hasPrivateAck()) return;
+      e.preventDefault();
+      var href = $("colabOpenBtn").href;
+      requirePrivateAck(function () { window.open(href, "_blank", "noopener"); });
+    });
+  }
 
   if (fileInput) {
     fileInput.addEventListener("change", function () {
@@ -1052,13 +1094,16 @@
     });
     stageWrap.addEventListener("drop", function (e) {
       if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
-        loadLocalFile(e.dataTransfer.files[0]);
+        var dropped = e.dataTransfer.files[0];
+        requirePrivateAck(function () { loadLocalFile(dropped); });
       }
     });
   }
 
   if ($("playBtn")) $("playBtn").addEventListener("click", function () { setPlaying(!state.playing); });
-  if ($("stampExportBtn")) $("stampExportBtn").addEventListener("click", exportStamped);
+  if ($("stampExportBtn")) $("stampExportBtn").addEventListener("click", function () {
+    requirePrivateAck(exportStamped);
+  });
 
   if ($("themeBtn")) {
     $("themeBtn").addEventListener("click", function () {
